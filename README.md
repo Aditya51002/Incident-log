@@ -180,7 +180,17 @@ No database setup is needed. The first run downloads a temporary MongoDB, so it 
 
 ## Screenshots
 
-_Screenshots to be added._
+**Dashboard:** unresolved incidents by severity and the average time to resolve.
+
+![Dashboard with unresolved counts per severity](docs/screenshots/dashboard.png)
+
+**Incident list:** all incidents, newest first, with status and severity filters.
+
+![Incident list with four incidents and two filters](docs/screenshots/list.png)
+
+**Incident details:** every field, the next status button and the timeline.
+
+![Details of the Payments failing incident with two timeline notes](docs/screenshots/details.png)
 
 ## Known limitations
 
@@ -191,7 +201,20 @@ _Screenshots to be added._
 - Screens do not update by themselves. Reload to see other people's changes.
 - The automated tests cover the server only.
 - The app is not set up for deployment.
+- There is no limit on the number of notes per incident, so a very large timeline could reach MongoDB's 16 MB document limit.
 
 ## AI development experience
 
-To be completed.
+I used Claude Code to build the base application from a specification I prepared with Claude's help. I used Code0 to plan, understand, test and review it.
+
+### 1. Planning
+Code0 drafted the first plan for the app. I reviewed it with Claude's help and corrected two things: the app needed its own repository, and a resolved incident could have lost its root cause. **Outcome:** both corrections are in the final app.
+
+### 2. Understanding the code
+Code0 traced how resolving an incident travels from React to MongoDB and back. **Verified** with a Playwright browser check: opening the form sent no request, a root cause of only spaces returned 400, and a valid one returned 200. **Outcome:** I can explain the full request path.
+
+### 3. Finding test gaps
+Code0 compared the README with the server code and found untested field limits and an untested invalid severity on edit. It added 4 tests. **Verified** by running the full test suite: 37 of 37 passed. **Outcome:** no bugs found, and better test coverage.
+
+### 4. Security review
+Code0 noticed that I had pasted real database details into `.env.example`, which Git tracks. I restored the file and changed the password. **Verified:** the Git history contains no real credentials. It also found that notes per incident are unlimited, which is now a known limitation.
