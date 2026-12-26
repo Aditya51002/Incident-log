@@ -89,6 +89,13 @@ describe('create', () => {
     }
   });
 
+  test('enforces the text length limits', async () => {
+    for (const [field, max] of [['service', 80], ['assignee', 80], ['description', 2000]]) {
+      assert.equal((await api('POST', '', { ...valid, [field]: 'x'.repeat(max + 1) })).status, 400, `${field} over`);
+      assert.equal((await api('POST', '', { ...valid, [field]: 'x'.repeat(max) })).status, 201, `${field} at limit`);
+    }
+  });
+
   test('treats a missing body as an empty object', async () => {
     const response = await api('POST');
     assert.equal(response.status, 400);
@@ -197,6 +204,16 @@ describe('one incident', () => {
     assert.ok(response.body.timeline[0].createdAt);
   });
 
+  test('rejects an invalid severity on edit', async () => {
+    const { _id } = await create();
+    assert.equal((await api('PATCH', `/${_id}`, { severity: 'Urgent' })).status, 400);
+  });
+
+  test('rejects a note over 2000 characters', async () => {
+    const { _id } = await create();
+    assert.equal((await api('POST', `/${_id}/notes`, { text: 'x'.repeat(2001) })).status, 400);
+  });
+
   test('rejects missing and space-only notes', async () => {
     const { _id } = await create();
     for (const body of [{}, { text: '   ' }]) {
@@ -237,6 +254,13 @@ describe('status', () => {
     for (const rootCause of [undefined, '   ', null]) {
       assert.equal((await move(_id, 'Resolved', rootCause)).status, 400);
     }
+    assert.equal((await api('GET', `/${_id}`)).body.status, 'Investigating');
+  });
+
+  test('rejects a root cause over 2000 characters when resolving', async () => {
+    const { _id } = await create();
+    await move(_id, 'Investigating');
+    assert.equal((await move(_id, 'Resolved', 'x'.repeat(2001))).status, 400);
     assert.equal((await api('GET', `/${_id}`)).body.status, 'Investigating');
   });
 
