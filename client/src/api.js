@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export const SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
 export const STATUSES = ['Open', 'Investigating', 'Resolved'];
 
-export async function request(path, { method = 'GET', body } = {}) {
+async function request(path, { method = 'GET', body } = {}) {
   let response;
   let data;
   try {
